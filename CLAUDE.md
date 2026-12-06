@@ -43,7 +43,7 @@ All n=1 per task, public code, Claude Sonnet 5.5 on both sides unless noted; ful
 ## Next steps
 
 1. **Speed on Python:** Narrowbit is ~1.4× slower than native on click (entry 68). Entry 93 broke the time down; entry 95 measured three fixes (batch nudge, dedupe of repeat reads): no gain. Needs a new idea.
-2. **After going public:** done on 2026-10-09: Pages reconnected (project `narrowbit-site`, output `site`). Still to do: CI gitleaks is now 8.30.1; a clean-profile install and update smoke test is still owed; the memory repo's CI must be re-run once to clear failures caused by the old billing block (check `gh run list --repo sanjuraw/narrowbit-memory`).
+2. **After going public:** done on 2026-10-09: Pages reconnected (project `narrowbit-site`, output `site`). Still to do: CI gitleaks is now 8.30.1; the clean-profile install and update smoke test passed on 2026-12-06 (entry 135); the memory repo's CI must be re-run once to clear failures caused by the old billing block (check `gh run list --repo sanjuraw/narrowbit-memory`).
 3. Open speed work: Narrowbit is ~1.2-1.5× slower than native at the median; per-call model time is already on par, the rest is turns and checks.
 4. **Memory on multi-file tasks** (entry 69; result 2026-10-08): no win. 15 pairs x 3 repeats, 90 B runs, success 45/45 in both arms; median per-task cost ratio memory/none 1.09 (rule: <= 0.90), only 6/15 tasks cheaper (rule: >= 10), total cost ratio 0.975. Don't claim a memory saving; README and site stay as they are. Revisit only with a new idea for what a note should contain.
 5. Older open items: scout at scale, parallel independent subtasks, per-provider usage-limit burn rate, DeepSeek as fallback.
