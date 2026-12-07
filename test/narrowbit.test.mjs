@@ -4111,6 +4111,22 @@ describe("third review pass: shipped state can't choose where files are written,
       } finally { done(root); }
     });
 
+    test("a benchmark run of claude is read from the raw output, not from the redacted copy on disk", async () => {
+      const { runBenchmark } = await dist("bench.js");
+      const { root, p } = tinyRepo();
+      try {
+        const bin = join(root, "fakeclaude.sh");
+        const result = JSON.stringify({ type: "result", subtype: "success", is_error: false, num_turns: 3, duration_ms: 5, total_cost_usd: 0.01, result: "ok", usage: { input_tokens: 10, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 20, output_tokens_details: { thinking_tokens: 512 } } });
+        writeFileSync(bin, `#!/bin/sh\ncat <<'EOF'\n${result}\nEOF\n`, { mode: 0o755 });
+        const spec = join(root, "spec.json");
+        writeFileSync(spec, JSON.stringify({ claudeBin: bin, arms: [{ name: "native" }], tasks: [{ id: "t1", prompt: "x", verify: "true" }] }));
+        const rows = await runBenchmark(p, spec, { log: () => {} });
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].turns, 3);
+        assert.equal(rows[0].isError, false);
+      } finally { done(root); }
+    });
+
     test("Narrowbit's own state never enters the source index, whatever the letter case of its folder name", async () => {
       const { listFiles } = await dist("files.js");
       const { root, p } = tinyRepo();

@@ -182,7 +182,7 @@ const spec = {
   timeoutMinutes: 30,
   maxBudgetUsd: Number(flag("max-budget-usd", 3)),
   ...(setup ? { setup: String(setup) } : {}),
-  claudeArgs: ["--permission-mode", "acceptEdits", "--allowedTools", "Bash(npx vitest:*) Bash(npx jest:*) Bash(npm test:*) Bash(npx tsc:*) Bash(python -m pytest:*) Bash(python3 -m pytest:*) Bash(pytest:*) Bash(.venv/bin/pytest:*) Bash(.venv/bin/python -m pytest:*) mcp__narrowbit"],
+  claudeArgs: ["--permission-mode", "acceptEdits", "--allowedTools", /* every shell command: a narrower list made the native arm's test and grep calls get refused, an invalid comparison (history entries 66, 93, 136) */ "Read Edit Write Glob Grep Bash mcp__narrowbit"],
   arms: [{ name: "native" }, { name: "narrowbit", narrowbit: true }],
   tasks,
 };

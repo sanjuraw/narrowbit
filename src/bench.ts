@@ -159,7 +159,7 @@ import { parseStream } from "./streamjson.js";
 // Benchmark bookkeeping must not run the repository's own hooks (post-checkout fires on `worktree add` and `checkout`).
 const NO_HOOKS = ["-c", "core.hooksPath=/dev/null"];
 
-function runClaude(bin: string, cwd: string, args: string[], outFile: string, env: Record<string, string>, timeoutMs: number, state: string): Promise<number> {
+function runClaude(bin: string, cwd: string, args: string[], outFile: string, env: Record<string, string>, timeoutMs: number, state: string): Promise<{ code: number; raw: string; err: string }> {
   return new Promise((res) => {
     const child = spawn(bin, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
     const chunks: Buffer[] = [];
@@ -171,11 +171,15 @@ function runClaude(bin: string, cwd: string, args: string[], outFile: string, en
     const timer = setTimeout(() => child.kill("SIGTERM"), timeoutMs);
     child.on("close", (code) => {
       clearTimeout(timer);
-      try { writeProjectFile(state, outFile, redact(redactBlocksKeepingLines(Buffer.concat(chunks).toString("utf8")))); } catch { return res(1); }
-      try { if (errChunks.length) writeProjectFile(state, outFile + ".stderr", redact(redactBlocksKeepingLines(Buffer.concat(errChunks).toString("utf8")))); } catch { /* not through a link */ }
-      res(code ?? 1);
+      // The numbers are read from the raw text here, in memory: the redacted copy on disk can have a count like
+      // "thinking_tokens":512 replaced by a placeholder, which broke the result line and made a good run read as an error.
+      const raw = Buffer.concat(chunks).toString("utf8");
+      const err = Buffer.concat(errChunks).toString("utf8");
+      try { writeProjectFile(state, outFile, redact(redactBlocksKeepingLines(raw))); } catch { return res({ code: 1, raw: "", err: "" }); }
+      try { if (errChunks.length) writeProjectFile(state, outFile + ".stderr", redact(redactBlocksKeepingLines(err))); } catch { /* not through a link */ }
+      res({ code: code ?? 1, raw, err });
     });
-    child.on("error", () => res(127));
+    child.on("error", () => res({ code: 127, raw: "", err: "" }));
   });
 }
 
@@ -360,10 +364,11 @@ export async function runBenchmark(p: Paths, file: string, opts: { only?: string
           } else {
             const outFile = join(runDir, `${t.id}-${arm.name}-${r}.jsonl`);
             log(`${tag}: running claude…`);
-            agentExit = await runClaude(claudeBin, wt, [...args, "--", t.prompt], outFile, env, (spec.timeoutMinutes ?? 30) * 60_000, state);
-            const rawStream = stateText(state, outFile) ?? "";
+            const ran = await runClaude(claudeBin, wt, [...args, "--", t.prompt], outFile, env, (spec.timeoutMinutes ?? 30) * 60_000, state);
+            agentExit = ran.code;
+            const rawStream = ran.raw;
             s = parseStream(rawStream);
-            const stderr = stateText(state, outFile + ".stderr") ?? "";
+            const stderr = ran.err;
             // Harness/environment failures are not task failures: stop instead of recording a bogus result.
             const fatal =
               /"error":"authentication_failed"|Not logged in|Invalid API key/.test(rawStream + stderr) ? "claude CLI is not logged in (run `claude` then /login, or set ANTHROPIC_API_KEY)"
