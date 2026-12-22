@@ -21,6 +21,7 @@ All n=1 per task, public code, Claude Sonnet 5.5 on both sides unless noted; ful
 
 - **Hono (TypeScript), 40 tasks vs same-day native Claude Code** (entries 61-64): 40/40 vs 40/40; cost $1.43 vs $3.48 (-59%); median uncached input -61%; turns 5.2 vs 7.1; time median 19 vs 16 s (slower), p90 28 vs 28 s. With structured output (entry 64, A/B in one run): 40/40 vs 39/40 without it, no looping replies, fewer turns, same speed, +8% cost.
 - **click (Python), 43 tasks vs native** (entries 67-68, structured output on): 43/43 vs 43/43; cost $3.07 vs $5.05 (-39%); median uncached input -51%; turns 8.0 vs 9.3; **slower: median 36 vs 25 s** (Narrowbit's arm ran ~4 h after native's). Before structured output: 39/42 (two looping replies).
+- **Caution (entry 138):** the native arm in the two comparisons above loaded the account's personal Claude setup (no `--safe-mode`), so the savings are probably overstated. Against a clean native on 8 click tasks x 2: cost -12%, slower, and **no measurable difference in subscription limit used** (11 vs 12 points of the 5-hour window).
 - Codex 40/40 and DeepSeek V4.1 Flash 39/40 (~$0.22 for 40) on Hono. Memory: no proven token saving (entries 28, 29, 36, 46, 47). Scout cut Claude's cost 57% on 10 tasks, unconfirmed at scale. Narrowbit is not faster than native Claude Code.
 - An invalid run is on file (entry 66): native's test commands were blocked, so check a native arm's blocked tool calls before trusting any comparison.
 
