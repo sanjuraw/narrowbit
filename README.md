@@ -52,6 +52,8 @@ narrowbit limits                       # Claude / Codex 5-hour and weekly usage
 
 Every result below names its baseline and how much it rests on. Tasks are real fixes mined from a project's history: start at the commit before the fix with the fix's own tests added (so they fail), and succeed when those tests pass without the agent touching them. The full log, including what did *not* work, is in [`docs/history.md`](docs/history.md).
 
+> **The cost savings in the two tables below are probably too high (found 2026-12-22).** In those runs Claude Code loaded the personal setup on the test machine (plugins, skills, custom instructions), while Narrowbit's calls ran without it. In a small re-test against a clean Claude Code (8 of the Python tasks, run twice each, Claude Sonnet 5.5) both solved everything, **Narrowbit cost about 12% less** ($1.39 vs $1.58), was slower (24-29 s vs 18-21 s per task), and used about the same share of a Claude subscription's 5-hour limit (11 vs 12 points). The TypeScript tasks have not been re-run yet. Details: history entry 138.
+
 **Hono (TypeScript), all 40 tasks, against native Claude Code, both on Claude Sonnet** (history entries 61-63):
 
 | | Native Claude Code | Narrowbit |
@@ -80,6 +82,7 @@ Limits: as above, plus Narrowbit's run happened about four hours after native's.
 **Other providers, same 40 Hono tasks:** Codex (`gpt-6-sol`) 40/40; DeepSeek V4.1 Flash through its API 39/40, about $0.22 for all 40 at list prices. Antigravity and free API models worked but used 2-3× the tokens, and free models solved about 6-7 of 10.
 
 **What did not work:**
+- No measurable gain in how long a Claude subscription's usage limit lasts (small test, history entry 138).
 - Narrowbit is not faster than native Claude Code; at best it matches it.
 - Mixing models (a cheap one reading, an expensive one editing) lost to one good model doing the whole task, both times measured. A cheap model scouting in its own conversation helped once (Claude's cost −57% on 10 tasks), unconfirmed at scale.
 - Project memory notes showed no reliable token saving on single-file fixes.

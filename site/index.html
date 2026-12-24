@@ -130,6 +130,7 @@ footer a { color: var(--muted); }
   <section id="results">
     <h2>Results, with their limits</h2>
     <p class="intro">Each result names its baseline and how much it rests on. Tasks are real fixes from a project's history: start at the commit before the fix with its tests added, and succeed when those tests pass without touching them.</p>
+    <p class="intro"><strong>The cost savings below are probably too high.</strong> In those runs Claude Code loaded the test machine's personal setup (plugins, skills, custom instructions) and Narrowbit did not. In a small re-test against a clean Claude Code (8 Python tasks, run twice each) both solved everything, Narrowbit cost about 12% less, was slower, and used about the same share of a Claude subscription's limit. The TypeScript tasks below have not been re-run yet.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Hono · 40 tasks · Sonnet</th><th>Native Claude Code</th><th>Narrowbit</th></tr></thead>
@@ -152,7 +153,7 @@ footer a { color: var(--muted); }
         <ul class="plain">
           <li>Codex (gpt-6-sol), same 40 tasks: 40/40.</li>
           <li>DeepSeek V4.1 Flash, direct API: 39/40, about $0.22 for all 40 at list prices.</li>
-          <li>Python (click), 43 tasks against native Claude Code: 43/43 both, 39% lower cost, but slower (median 36 s vs 25 s).</li>
+          <li>Python (click), 43 tasks against native Claude Code: 43/43 both, 39% lower cost (probably too high, see above), but slower (median 36 s vs 25 s).</li>
         </ul>
       </div>
       <div>
@@ -160,6 +161,7 @@ footer a { color: var(--muted); }
         <ul class="plain">
           <li>Mixing a cheap model for reading with an expensive one for editing lost to one good model doing the whole task, both times measured.</li>
           <li>Project memory notes showed no reliable token saving on single-file fixes.</li>
+          <li>No measurable gain in how long a Claude subscription's usage limit lasts (small test).</li>
           <li>Narrowbit is not faster than native Claude Code: it matches it at best, and on Python it is about 1.4× slower.</li>
         </ul>
       </div>
